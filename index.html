@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>زكي موشن 🎬 مولد فيديو AI مجاني</title>
+<style>
+  :root {
+    --bg: #0b0e1a; --card: #141a2e; --card2: #1b2340; --line: #2a3560;
+    --txt: #eef1ff; --dim: #9aa4c7; --accent: #7c5cff; --accent2: #00d4ff;
+    --good: #2dd4a7; --warn: #ffb454; --bad: #ff5c7a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, 'Noto Kufi Arabic', sans-serif;
+    background: radial-gradient(1200px 600px at 80% -10%, #1c2450 0%, var(--bg) 55%),
+                radial-gradient(800px 500px at 0% 110%, #12203a 0%, var(--bg) 60%);
+    color: var(--txt); min-height: 100vh; padding: 24px 16px 60px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 20px; }
+  h1 { font-size: 2rem; letter-spacing: .5px; }
+  h1 .grad { background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--dim); margin-top: 6px; font-size: .95rem; }
+  .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .badge { background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+    padding: 5px 14px; font-size: .8rem; color: var(--dim); }
+  .badge b { color: var(--txt); font-weight: 600; }
+  .badge.good { border-color: var(--good); color: var(--good); }
+  .badge.warn { border-color: var(--warn); color: var(--warn); }
+  .badge.bad { border-color: var(--bad); color: var(--bad); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 20px; margin-top: 18px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+  label { display: block; font-size: .85rem; color: var(--dim); margin: 14px 0 6px; }
+  textarea, input[type=text], input[type=password], select {
+    width: 100%; background: var(--card2); border: 1px solid var(--line); border-radius: 12px;
+    color: var(--txt); padding: 12px 14px; font-size: 1rem; font-family: inherit; resize: vertical;
+  }
+  textarea:focus, select:focus, input:focus { outline: none; border-color: var(--accent); }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 150px; }
+  .seg { display: flex; background: var(--card2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .seg button { flex: 1; background: none; border: none; color: var(--dim); padding: 11px 6px;
+    font-size: .9rem; cursor: pointer; font-family: inherit; transition: .15s; }
+  .seg button.on { background: linear-gradient(135deg, var(--accent), #5a8bff); color: #fff; font-weight: 600; }
+  .drop { border: 2px dashed var(--line); border-radius: 14px; padding: 16px; text-align: center;
+    color: var(--dim); cursor: pointer; transition: .15s; font-size: .9rem; }
+  .drop:hover, .drop.over { border-color: var(--accent); color: var(--txt); background: rgba(124,92,255,.07); }
+  .drop img { max-height: 90px; border-radius: 10px; margin-top: 8px; }
+  .hint { font-size: .78rem; color: var(--dim); margin-top: 6px; line-height: 1.6; }
+  .hint.warn { color: var(--warn); }
+  .hint.good { color: var(--good); }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; color: var(--dim); font-size: .85rem; }
+  .gen { width: 100%; margin-top: 18px; padding: 15px; border: none; border-radius: 14px;
+    font-size: 1.15rem; font-weight: 700; color: #fff; cursor: pointer; font-family: inherit;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); transition: .15s; }
+  .gen:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .gen:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .stop { width: 100%; margin-top: 10px; padding: 10px; border-radius: 12px; border: 1px solid var(--bad);
+    background: none; color: var(--bad); cursor: pointer; font-family: inherit; display: none; }
+  .progress-wrap { margin-top: 18px; display: none; }
+  .bar { height: 12px; background: var(--card2); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+  .bar > div { height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .4s; }
+  .stage { display: flex; justify-content: space-between; font-size: .85rem; color: var(--dim); margin-top: 8px; }
+  .result { margin-top: 18px; display: none; }
+  video { width: 100%; border-radius: 14px; border: 1px solid var(--line); background: #000; }
+  .result-actions { display: flex; gap: 10px; margin-top: 12px; }
+  .btn { flex: 1; text-align: center; padding: 11px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card2); color: var(--txt); text-decoration: none; cursor: pointer; font-size: .95rem;
+    font-family: inherit; }
+  .btn:hover { border-color: var(--accent); }
+  .error-box { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--bad); color: var(--bad); font-size: .9rem; background: rgba(255,92,122,.06); }
+  .gallery { margin-top: 26px; }
+  .gallery h2 { font-size: 1.05rem; margin-bottom: 10px; color: var(--dim); }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .thumb { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card2); }
+  .thumb video { border: none; border-radius: 0; }
+  .thumb .cap { padding: 8px 10px; font-size: .72rem; color: var(--dim); white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; }
+  footer { text-align: center; color: var(--dim); font-size: .75rem; margin-top: 34px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>زكي <span class="grad">موشن</span> 🎬</h1>
+    <div class="sub">مولد فيديوهات AI حقيقية — مجاني بالكامل، 24 إطار بالثانية</div>
+    <div class="badges" id="badges"></div>
+  </header>
+
+  <div class="card">
+    <label>وصف الفيديو</label>
+    <textarea id="prompt" rows="3" placeholder="مثال: سيارة رياضية حمراء تنساب على طريق ساحلي وقت الغروب، لقطة سينمائية"></textarea>
+
+    <label>صورة البداية (اختياري — لتحويل صورة لفيديو)</label>
+    <div class="drop" id="drop">
+      <span id="dropText">📷 اضغط أو اسحب صورة هنا</span>
+      <input type="file" id="file" accept="image/*" hidden>
+      <div id="thumbWrap"></div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>المحرك</label>
+        <div class="seg" id="engineSeg">
+          <button data-v="auto" class="on">تلقائي</button>
+          <button data-v="local">محلي (GPU)</button>
+          <button data-v="cloud">سحابي</button>
+        </div>
+      </div>
+      <div>
+        <label>الجودة</label>
+        <div class="seg" id="resSeg">
+          <button data-v="fast" class="on">سريع 480p</button>
+          <button data-v="hd">جودة 720p</button>
+        </div>
+      </div>
+    </div>
+    <div class="hint" id="engineHint"></div>
+
+    <details>
+      <summary>إعدادات متقدمة</summary>
+      <label>الوصف السلبي (ما لا تريده في الفيديو)</label>
+      <textarea id="negative" rows="2">色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走</textarea>
+      <label>رمز Hugging Face (اختياري — يرفع حصة التوليد السحابي المجانية، <span dir="ltr">hf_...</span>)</label>
+      <input type="password" id="hftoken" placeholder="اتركه فارغاً للاستخدام المجهول المجاني" dir="ltr">
+    </details>
+
+    <button class="gen" id="genBtn">🎬 ولّد الفيديو</button>
+    <button class="stop" id="stopBtn">⛔ إيقاف</button>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="bar"><div id="barFill"></div></div>
+      <div class="stage"><span id="stageText"></span><span id="timeText"></span></div>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <div class="result" id="result">
+      <video id="video" controls loop playsinline></video>
+      <div class="result-actions">
+        <a class="btn" id="dl" download>⬇️ تحميل MP4</a>
+        <button class="btn" id="againBtn">🔁 نفس الوصف من جديد</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="gallery" id="galleryWrap" style="display:none">
+    <h2>🎞️ فيديوهاتك السابقة</h2>
+    <div class="thumbs" id="gallery"></div>
+  </div>
+
+  <footer>
+    مجاني ١٠٠٪ — محلياً على كرت الشاشة (Wan 2.2) أو سحابياً (LTX-Video من Lightricks)<br>
+    المحلي: 10 ثواني كاملة @ 24fps — السحابي: حتى 8.5 ثانية للأجهزة الضعيفة
+  </footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const SPACE = "https://lightricks-ltx-video-distilled.hf.space";
+const NEG_DEFAULT = $("negative").value;
+
+let status_ = null;          // /api/status result when local server exists
+let startImageFile = null;   // File object
+let startImageName = null;   // uploaded name on ComfyUI
+let generating = false;
+let pollTimer = null;
+let t0 = 0;
+
+const segState = { engine: "auto", res: "fast" };
+function seg(id, key) {
+  $(id).querySelectorAll("button").forEach(b => b.onclick = () => {
+    $(id).querySelectorAll("button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on"); segState[key] = b.dataset.v; refreshHints();
+  });
+}
+seg("engineSeg", "engine"); seg("resSeg", "res");
+
+// ---------- startup: detect local server + hardware ----------
+async function boot() {
+  renderGallery();
+  try {
+    const r = await fetch("/api/status", { signal: AbortSignal.timeout(3000) });
+    if (!r.ok) throw 0;
+    status_ = await r.json();
+  } catch { status_ = null; }
+  renderBadges(); refreshHints();
+}
+
+function renderBadges() {
+  const b = [];
+  if (status_ && status_.gpu) {
+    const vram = status_.gpu.vram_total_gb;
+    const cls = vram >= 7.5 ? "good" : vram >= 5.5 ? "warn" : "bad";
+    b.push(`<span class="badge ${cls}">🎮 <b>${esc(status_.gpu.name)}</b> — ${vram}GB VRAM</span>`);
+    if (status_.ram_total_gb) b.push(`<span class="badge">🧠 RAM ${status_.ram_total_gb}GB</span>`);
+    const m = status_.models || {};
+    if (m.reachable && m.gguf_node && m.has_q4 && m.has_umt5 && m.has_vae)
+      b.push(`<span class="badge good">✅ الموديلات جاهزة محلياً</span>`);
+    else if (status_.comfy)
+      b.push(`<span class="badge warn">⚠️ ناقص ملفات موديل — راجع الدليل</span>`);
+    else
+      b.push(`<span class="badge warn">⚠️ ComfyUI غير مشتغل — الوضع السحابي متاح</span>`);
+  } else if (status_ && !status_.gpu) {
+    b.push(`<span class="badge bad">❌ ما انكشف كرت NVIDIA — الوضع السحابي هو خيارك</span>`);
+  } else {
+    b.push(`<span class="badge">☁️ وضع سحابي مجاني (بدون سيرفر محلي)</span>`);
+  }
+  b.push(`<span class="badge good">🎬 24fps</span>`);
+  $("badges").innerHTML = b.join("");
+}
+
+function localReady() {
+  return !!(status_ && status_.comfy && status_.models && status_.models.reachable
+    && status_.models.gguf_node && status_.models.has_umt5 && status_.models.has_vae
+    && (status_.models.has_q4 || status_.models.has_q3 || status_.models.has_q5));
+}
+
+function effectiveEngine() {
+  if (segState.engine === "auto") return localReady() ? "local" : "cloud";
+  return segState.engine;
+}
+
+function refreshHints() {
+  const h = [];
+  const eng = effectiveEngine();
+  if (eng === "local") {
+    const vram = status_ && status_.gpu ? status_.gpu.vram_total_gb : 0;
+    h.push({ t: "🖥️ محلي على جهازك: 10 ثواني كاملة @ 24fps، خصوصية تامة، بلا حدود — بس بياخد 10-20 دقيقة.", c: "good" });
+    if (vram && vram < 7.5 && segState.res === "hd")
+      h.push({ t: "⚠️ كرتك أقل من 8GB — 720p ممكن يفشل، خليك على سريع 480p.", c: "warn" });
+    if (status_ && status_.ram_total_gb && status_.ram_total_gb < 20 && segState.res === "hd")
+      h.push({ t: "⚠️ الرام 16GB: سكّر كروم والبرامج الثانية قبل التوليد بجودة 720p.", c: "warn" });
+    if (status_ && !status_.comfy) h.push({ t: "⚠️ ComfyUI مو شغال حالياً — شغّله أو استخدم السحابي.", c: "warn" });
+  } else {
+    h.push({ t: "☁️ سحابي مجاني (LTX-Video من Lightricks): سريع — ثوانٍ بدل الدقائق، لحد 8.5 ثانية بالمقطع، فيه حصة يومية مجانية.", c: "good" });
+    if (segState.res === "hd") h.push({ t: "الجودة السحابية 704×480.", c: "" });
+  }
+  $("engineHint").innerHTML = h.map(x => `<div class="hint ${x.c}">${x.t}</div>`).join("");
+}
+
+// ---------- image drop ----------
+$("drop").onclick = () => $("file").click();
+$("drop").ondragover = e => { e.preventDefault(); $("drop").classList.add("over"); };
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = e => { e.preventDefault(); $("drop").classList.remove("over");
+  if (e.dataTransfer.files[0]) setImage(e.dataTransfer.files[0]); };
+$("file").onchange = () => { if ($("file").files[0]) setImage($("file").files[0]); };
+function setImage(f) {
+  startImageFile = f; startImageName = null;
+  const url = URL.createObjectURL(f);
+  $("thumbWrap").innerHTML = `<img src="${url}"><div class="hint">${esc(f.name)} — اضغط للتغيير</div>`;
+  $("dropText").textContent = "✅ صورة جاهزة";
+}
+
+// ---------- generation ----------
+$("genBtn").onclick = generate;
+$("againBtn").onclick = () => { generate(); };
+$("stopBtn").onclick = async () => { try { await fetch("/api/interrupt"); } catch {} };
+
+async function generate() {
+  const prompt = $("prompt").value.trim();
+  if (!prompt) { showError("اكتب وصف الفيديو أولاً ✍️"); return; }
+  if (generating) return;
+  generating = true; t0 = Date.now();
+  $("genBtn").disabled = true; $("stopBtn").style.display = "none";
+  $("result").style.display = "none"; hideError();
+  $("progressWrap").style.display = "block";
+  setBar(0, "جاري البدء...");
+  try {
+    if (effectiveEngine() === "local") await generateLocal(prompt);
+    else await generateCloud(prompt);
+  } catch (e) {
+    showError(typeof e === "string" ? e : (e && e.message) || "صار خطأ غير متوقع");
+    setBar(0, "");
+    $("progressWrap").style.display = "none";
+  }
+  generating = false; $("genBtn").disabled = false; $("stopBtn").style.display = "none";
+}
+
+// ----- local path (server.py + ComfyUI) -----
+async function generateLocal(prompt) {
+  $("stopBtn").style.display = "block";
+  if (startImageFile && !startImageName) {
+    setBar(0, "رفع الصورة...");
+    const r = await fetch("/api/upload", { method: "POST", headers: { "X-Filename": startImageFile.name }, body: startImageFile });
+    const j = await r.json();
+    if (!r.ok) throw j.error || "فشل رفع الصورة";
+    startImageName = j.name;
+  }
+  const hd = segState.res === "hd";
+  const models = (status_ && status_.models) || {};
+  const unet = models.has_q4 ? "Wan2.2-TI2V-5B-Q4_K_M.gguf"
+             : models.has_q5 ? "Wan2.2-TI2V-5B-Q5_K_M.gguf"
+             : "Wan2.2-TI2V-5B-Q3_K_M.gguf";
+  const r = await fetch("/api/generate", { method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt, negative: $("negative").value || NEG_DEFAULT,
+      width: hd ? 1280 : 832, height: hd ? 704 : 480,
+      start_image: startImageName, unet }) });
+  const j = await r.json();
+  if (!r.ok) throw j.error || "ComfyUI رفض الطلب";
+  await new Promise((resolve, reject) => {
+    pollTimer = setInterval(async () => {
+      try {
+        const pr = await (await fetch("/api/progress?prompt_id=" + j.prompt_id)).json();
+        tick();
+        if (pr.state === "done") { clearInterval(pollTimer); showVideo(pr.video_url, prompt); resolve(); }
+        else if (pr.state === "error") { clearInterval(pollTimer); reject(pr.error || "فشل التوليد"); }
+        else setBar(pr.percent || 0, pr.stage || "في الطابور...");
+      } catch (e) { /* keep polling */ }
+    }, 2000);
+  });
+}
+
+// ----- cloud path (HF ZeroGPU space, direct from browser) -----
+async function generateCloud(prompt) {
+  const token = $("hftoken").value.trim();
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers["Authorization"] = "Bearer " + token;
+  const res480 = [480, 704]; // h,w cloud fixed-ish
+  let imageData = "";
+  if (startImageFile) {
+    setBar(2, "رفع الصورة للسحابة...");
+    const fd = new FormData();
+    fd.append("files", startImageFile);
+    const ur = await fetch(SPACE + "/gradio_api/upload", { method: "POST", body: fd,
+      headers: token ? { "Authorization": "Bearer " + token } : {} });
+    if (!ur.ok) throw "فشل رفع الصورة (السحابة)";
+    const paths = await ur.json();
+    imageData = { path: paths[0], meta: { _type: "gradio.FileData" } };
+  }
+  const api = startImageFile ? "image_to_video" : "text_to_video";
+  setBar(4, "إرسال الطلب للسحابة...");
+  const data = [prompt, $("negative").value || "", imageData, "",
+    res480[0], res480[1], api, 8.5, 81, Math.floor(Math.random() * 1e9), false, 3.0, false];
+  const cr = await fetch(SPACE + "/gradio_api/call/" + api, { method: "POST", headers,
+    body: JSON.stringify({ data }) });
+  if (cr.status === 402 || cr.status === 429) throw "وصلت لحد الحصة المجانية المجهولة — جرب بعد شوي أو حط رمز HF مجاني بالإعدادات المتقدمة";
+  if (!cr.ok) throw "السحابة رفضت الطلب (" + cr.status + ")";
+  const { event_id } = await cr.json();
+  await new Promise((resolve, reject) => {
+    const es = new EventSource(SPACE + "/gradio_api/call/" + api + "/" + event_id);
+    let pct = 5;
+    es.onmessage = () => {};
+    es.addEventListener("heartbeat", () => { pct = Math.min(95, pct + 1); setBar(pct, "يولّد على السحابة..."); tick(); });
+    es.addEventListener("estimation", ev => {
+      try { const d = JSON.parse(ev.data);
+        if (d.rank != null && d.rank > 0) setBar(5, `بالطابور — موقعك ${d.rank + 1}`);
+        else if (d.eta) setBar(Math.min(90, 100 - d.eta), "يولّد على السحابة...");
+      } catch {}
+      tick();
+    });
+    es.addEventListener("complete", ev => {
+      es.close();
+      try {
+        const d = JSON.parse(ev.data);
+        const out = (d.output && d.output.data) || d.data || [];
+        const url = findVideoUrl(out);
+        if (!url) { reject("السحابة رجعت بدون فيديو"); return; }
+        setBar(100, "تم ✅");
+        showVideo(url, prompt);
+        resolve();
+      } catch (e) { es.close(); reject("تعذر قراءة نتيجة السحابة"); }
+    });
+    es.addEventListener("error", ev => {
+      es.close();
+      if (ev.data) {
+        try { const d = JSON.parse(ev.data); reject(d.message || d.detail || "فشل التوليد السحابي"); return; } catch {}
+      }
+      reject("انقطع الاتصال بالسحابة — جرب مرة ثانية");
+    });
+    es.onerror = () => { es.close(); reject("انقطع الاتصال بالسحابة — جرب مرة ثانية"); };
+  });
+}
+
+function findVideoUrl(out) {
+  for (const item of out) {
+    if (!item) continue;
+    const cand = item.video || item;
+    if (cand && typeof cand === "object") {
+      if (cand.url) return cand.url;
+      if (cand.path) return SPACE + "/gradio_api/file=" + cand.path;
+    }
+    if (typeof cand === "string" && cand.endsWith(".mp4"))
+      return cand.startsWith("http") ? cand : SPACE + "/gradio_api/file=" + cand;
+  }
+  return null;
+}
+
+// ---------- ui helpers ----------
+function setBar(pct, stage) {
+  $("barFill").style.width = Math.max(0, Math.min(100, pct)) + "%";
+  if (stage !== undefined) $("stageText").textContent = stage;
+}
+function tick() {
+  const s = Math.round((Date.now() - t0) / 1000);
+  $("timeText").textContent = s >= 60 ? Math.floor(s/60) + " د " + (s%60) + " ث" : s + " ث";
+}
+function showVideo(url, prompt) {
+  setBar(100, "تم ✅");
+  $("video").src = url;
+  $("dl").href = url;
+  $("dl").setAttribute("download", "zaki-motion.mp4");
+  $("result").style.display = "block";
+  addToGallery(url, prompt);
+  setTimeout(() => $("progressWrap").style.display = "none", 1500);
+}
+function showError(msg) { $("errorBox").textContent = "⚠️ " + msg; $("errorBox").style.display = "block"; }
+function hideError() { $("errorBox").style.display = "none"; }
+function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+// ---------- gallery ----------
+function addToGallery(url, prompt) {
+  try {
+    const g = JSON.parse(localStorage.getItem("zaki-motion-gallery") || "[]");
+    g.unshift({ url, prompt: prompt.slice(0, 80), at: new Date().toLocaleString("ar") });
+    localStorage.setItem("zaki-motion-gallery", JSON.stringify(g.slice(0, 24)));
+    renderGallery();
+  } catch {}
+}
+function renderGallery() {
+  let g = [];
+  try { g = JSON.parse(localStorage.getItem("zaki-motion-gallery") || "[]"); } catch {}
+  if (!g.length) return;
+  $("galleryWrap").style.display = "block";
+  $("gallery").innerHTML = g.map(x =>
+    `<div class="thumb"><video src="${esc(x.url)}" muted loop playsinline
+      onmouseover="this.play()" onmouseout="this.pause()"></video>
+     <div class="cap" title="${esc(x.prompt)}">${esc(x.prompt)}<br>${esc(x.at)}</div></div>`).join("");
+}
+
+boot();
+</script>
+</body>
+</html>
