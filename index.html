@@ -339,7 +339,7 @@ async function generateCloud(prompt) {
   const api = startImageFile ? "image_to_video" : "text_to_video";
   setBar(4, "إرسال الطلب للسحابة...");
   const data = [prompt, $("negative").value || "", imageData, "",
-    res480[0], res480[1], api, 8.5, 81, Math.floor(Math.random() * 1e9), false, 3.0, false];
+    res480[0], res480[1], startImageFile ? "image-to-video" : "text-to-video", 8.5, 81, Math.floor(Math.random() * 1e9), false, 3.0, false];
   const cr = await fetch(SPACE + "/gradio_api/call/" + api, { method: "POST", headers,
     body: JSON.stringify({ data }) });
   if (cr.status === 402 || cr.status === 429) throw "وصلت لحد الحصة المجانية المجهولة — جرب بعد شوي أو حط رمز HF مجاني بالإعدادات المتقدمة";
