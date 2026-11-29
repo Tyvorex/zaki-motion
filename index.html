@@ -239,7 +239,7 @@ function refreshHints() {
       h.push({ t: "⚠️ الرام 16GB: سكّر كروم والبرامج الثانية قبل التوليد بجودة 720p.", c: "warn" });
     if (status_ && !status_.comfy) h.push({ t: "⚠️ ComfyUI مو شغال حالياً — شغّله أو استخدم السحابي.", c: "warn" });
   } else {
-    h.push({ t: "☁️ سحابي مجاني (LTX-Video من Lightricks): سريع — ثوانٍ بدل الدقائق، لحد 8.5 ثانية بالمقطع، فيه حصة يومية مجانية.", c: "good" });
+    h.push({ t: "☁️ سحابي مجاني (LTX-Video): سريع — ثوانٍ بدل الدقائق، لحد 8.5 ثانية بالمقطع، فيه حصة يومية مجانية. إذا المحرك الأساسي تعذّر بنجرب محرك احتياطي تلقائياً.", c: "good" });
     if (segState.res === "hd") h.push({ t: "الجودة السحابية 704×480.", c: "" });
   }
   $("engineHint").innerHTML = h.map(x => `<div class="hint ${x.c}">${x.t}</div>`).join("");
@@ -286,6 +286,8 @@ async function generate() {
 
 // ----- local path (server.py + ComfyUI) -----
 async function generateLocal(prompt) {
+  if (!status_) throw "الوضع المحلي بده مساعد زكي موشن شغّال على جهازك 🖥️ نزّل حزمة التثبيت (ZIP) وشغّل START.bat على جهازك وافتح الرابط المحلي اللي بيطلعلك — أو استخدم الوضع السحابي هلأ: مجاني وبلا تنزيل";
+  if (!status_.comfy) throw "ComfyUI مو شغال على جهازك حالياً — شغّله من START.bat وجرب مرة ثانية، أو استخدم الوضع السحابي";
   $("stopBtn").style.display = "block";
   if (startImageFile && !startImageName) {
     setBar(0, "رفع الصورة...");
@@ -320,34 +322,65 @@ async function generateLocal(prompt) {
 }
 
 // ----- cloud path (HF ZeroGPU space, direct from browser) -----
+const CLOUD_ENGINES = [
+  { kind: "distilled", host: "https://lightricks-ltx-video-distilled.hf.space" },
+  { kind: "ltx25", host: "https://munavirkk-ltx-2-5-video-studio.hf.space" },
+];
+
 async function generateCloud(prompt) {
   const token = $("hftoken").value.trim();
   const headers = { "Content-Type": "application/json" };
   if (token) headers["Authorization"] = "Bearer " + token;
-  const res480 = [480, 704]; // h,w cloud fixed-ish
+  let lastErr = "", sawQuota = false;
+  for (let i = 0; i < CLOUD_ENGINES.length; i++) {
+    const eng = CLOUD_ENGINES[i];
+    try {
+      if (i > 0) setBar(4, "المحرك الأساسي مشغول — بنجرب المحرك الاحتياطي...");
+      const url = await runCloudEngine(eng, prompt, headers);
+      setBar(100, "تم ✅");
+      showVideo(url, prompt);
+      return;
+    } catch (e) {
+      lastErr = typeof e === "string" ? e : (e && e.message) || "";
+      if (/quota|exceeded|limit/i.test(lastErr)) sawQuota = true;
+    }
+  }
+  if (sawQuota) throw "خلصت الحصة المجانية لليوم 🌙 جرب بكرة، أو حط رمز HF مجاني بالإعدادات المتقدمة، أو استخدم الوضع المحلي";
+  throw "فشل التوليد السحابي — غالباً خلصت الحصة المجانية المجهولة لهذا الاتصال. جرب بكرة، أو حط رمز HF مجاني بالإعدادات المتقدمة، أو استخدم الوضع المحلي";
+}
+
+async function runCloudEngine(eng, prompt, headers) {
   let imageData = null;
   if (startImageFile) {
     setBar(2, "رفع الصورة للسحابة...");
     const fd = new FormData();
     fd.append("files", startImageFile);
-    const ur = await fetch(SPACE + "/gradio_api/upload", { method: "POST", body: fd,
-      headers: token ? { "Authorization": "Bearer " + token } : {} });
+    const ur = await fetch(eng.host + "/gradio_api/upload", { method: "POST", body: fd,
+      headers: headers["Authorization"] ? { "Authorization": headers["Authorization"] } : {} });
     if (!ur.ok) throw "فشل رفع الصورة (السحابة)";
     const paths = await ur.json();
     imageData = { path: paths[0], meta: { _type: "gradio.FileData" } };
   }
-  const api = startImageFile ? "image_to_video" : "text_to_video";
+  let api, data;
+  if (eng.kind === "distilled") {
+    api = startImageFile ? "image_to_video" : "text_to_video";
+    data = [prompt, $("negative").value || "", imageData, null, 480, 704,
+      startImageFile ? "image-to-video" : "text-to-video", 8.5, 81, Math.floor(Math.random() * 1e9), false, 3.0, false];
+  } else {
+    api = startImageFile ? "generate_i2v" : "generate_t2v";
+    data = startImageFile
+      ? [prompt, imageData, 704, 512, 8.5, false, Math.floor(Math.random() * 1e9), "conv"]
+      : [prompt, 704, 512, 8.5, false, Math.floor(Math.random() * 1e9), "conv"];
+  }
   setBar(4, "إرسال الطلب للسحابة...");
-  const data = [prompt, $("negative").value || "", imageData, null,
-    res480[0], res480[1], startImageFile ? "image-to-video" : "text-to-video", 8.5, 81, Math.floor(Math.random() * 1e9), false, 3.0, false];
-  const cr = await fetch(SPACE + "/gradio_api/call/" + api, { method: "POST", headers,
+  const cr = await fetch(eng.host + "/gradio_api/call/" + api, { method: "POST", headers,
     body: JSON.stringify({ data }) });
-  if (cr.status === 402 || cr.status === 429) throw "وصلت لحد الحصة المجانية المجهولة — جرب بعد شوي أو حط رمز HF مجاني بالإعدادات المتقدمة";
+  if (cr.status === 402 || cr.status === 429) throw "quota exceeded (HTTP " + cr.status + ")";
   if (!cr.ok) throw "السحابة رفضت الطلب (" + cr.status + ")";
   const { event_id } = await cr.json();
-  const r = await fetch(SPACE + "/gradio_api/call/" + api + "/" + event_id,
-    { headers: token ? { "Authorization": "Bearer " + token } : {} });
-  if (!r.ok || !r.body) throw "انقطع الاتصال بالسحابة — جرب مرة ثانية";
+  const r = await fetch(eng.host + "/gradio_api/call/" + api + "/" + event_id,
+    { headers: headers["Authorization"] ? { "Authorization": headers["Authorization"] } : {} });
+  if (!r.ok || !r.body) throw "انقطع الاتصال بالسحابة";
   const reader = r.body.getReader();
   const dec = new TextDecoder();
   let buf = "", pct = 5;
@@ -376,35 +409,31 @@ async function generateCloud(prompt) {
         try {
           const d = JSON.parse(evData);
           const arr = Array.isArray(d) ? d : ((d.output && d.output.data) || d.data || []);
-          url = findVideoUrl(arr);
+          url = findVideoUrl(arr, eng.host);
         } catch {}
         if (!url) throw "السحابة رجعت بدون فيديو";
-        setBar(100, "تم ✅");
-        showVideo(url, prompt);
-        return;
+        return url;
       } else if (evName === "error") {
-        let msg = "فشل التوليد السحابي — غالباً خلصت الحصة المجانية المجهولة لهذا الاتصال. جرب بكرة، أو حط رمز HF مجاني بالإعدادات المتقدمة، أو استخدم الوضع المحلي";
-        try { const d = JSON.parse(evData); msg = (d && (d.message || d.detail || d.title)) || msg; }
+        let msg = "cloud engine failed";
+        try { const d = JSON.parse(evData); msg = (d && (d.message || d.error || d.detail || d.title)) || msg; }
         catch { if (evData && evData !== "null") msg = evData.slice(0, 200); }
-        if (/quota|exceeded|limit/i.test(msg))
-          msg = "خلصت الحصة المجانية لليوم 🌙 جرب بكرة، أو حط رمز HF مجاني بالإعدادات المتقدمة، أو استخدم الوضع المحلي";
         throw msg;
       }
     }
   }
-  throw "انقطع الاتصال بالسحابة — جرب مرة ثانية";
+  throw "انقطع الاتصال بالسحابة";
 }
 
-function findVideoUrl(out) {
+function findVideoUrl(out, host) {
   for (const item of out) {
     if (!item) continue;
     const cand = item.video || item;
     if (cand && typeof cand === "object") {
       if (cand.url) return cand.url;
-      if (cand.path) return SPACE + "/gradio_api/file=" + cand.path;
+      if (cand.path) return host + "/gradio_api/file=" + cand.path;
     }
     if (typeof cand === "string" && cand.endsWith(".mp4"))
-      return cand.startsWith("http") ? cand : SPACE + "/gradio_api/file=" + cand;
+      return cand.startsWith("http") ? cand : host + "/gradio_api/file=" + cand;
   }
   return null;
 }
