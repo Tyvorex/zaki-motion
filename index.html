@@ -345,39 +345,54 @@ async function generateCloud(prompt) {
   if (cr.status === 402 || cr.status === 429) throw "وصلت لحد الحصة المجانية المجهولة — جرب بعد شوي أو حط رمز HF مجاني بالإعدادات المتقدمة";
   if (!cr.ok) throw "السحابة رفضت الطلب (" + cr.status + ")";
   const { event_id } = await cr.json();
-  await new Promise((resolve, reject) => {
-    const es = new EventSource(SPACE + "/gradio_api/call/" + api + "/" + event_id);
-    let pct = 5;
-    es.onmessage = () => {};
-    es.addEventListener("heartbeat", () => { pct = Math.min(95, pct + 1); setBar(pct, "يولّد على السحابة..."); tick(); });
-    es.addEventListener("estimation", ev => {
-      try { const d = JSON.parse(ev.data);
-        if (d.rank != null && d.rank > 0) setBar(5, `بالطابور — موقعك ${d.rank + 1}`);
-        else if (d.eta) setBar(Math.min(90, 100 - d.eta), "يولّد على السحابة...");
-      } catch {}
-      tick();
-    });
-    es.addEventListener("complete", ev => {
-      es.close();
-      try {
-        const d = JSON.parse(ev.data);
-        const out = (d.output && d.output.data) || d.data || [];
-        const url = findVideoUrl(out);
-        if (!url) { reject("السحابة رجعت بدون فيديو"); return; }
+  const r = await fetch(SPACE + "/gradio_api/call/" + api + "/" + event_id,
+    { headers: token ? { "Authorization": "Bearer " + token } : {} });
+  if (!r.ok || !r.body) throw "انقطع الاتصال بالسحابة — جرب مرة ثانية";
+  const reader = r.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "", pct = 5;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let idx;
+    while ((idx = buf.indexOf("\n\n")) >= 0) {
+      const chunk = buf.slice(0, idx); buf = buf.slice(idx + 2);
+      let evName = "", evData = "";
+      for (const line of chunk.split("\n")) {
+        if (line.startsWith("event:")) evName = line.slice(6).trim();
+        else if (line.startsWith("data:")) evData += line.slice(5).trim();
+      }
+      if (evName === "heartbeat") {
+        pct = Math.min(95, pct + 1); setBar(pct, "يولّد على السحابة..."); tick();
+      } else if (evName === "estimation") {
+        try { const d = JSON.parse(evData);
+          if (d.rank != null && d.rank > 0) setBar(5, `بالطابور — موقعك ${d.rank + 1}`);
+          else setBar(Math.min(90, pct + 5), "يولّد على السحابة...");
+        } catch {}
+        tick();
+      } else if (evName === "complete") {
+        let url = null;
+        try {
+          const d = JSON.parse(evData);
+          const arr = Array.isArray(d) ? d : ((d.output && d.output.data) || d.data || []);
+          url = findVideoUrl(arr);
+        } catch {}
+        if (!url) throw "السحابة رجعت بدون فيديو";
         setBar(100, "تم ✅");
         showVideo(url, prompt);
-        resolve();
-      } catch (e) { es.close(); reject("تعذر قراءة نتيجة السحابة"); }
-    });
-    es.addEventListener("error", ev => {
-      es.close();
-      if (ev.data) {
-        try { const d = JSON.parse(ev.data); reject(d.message || d.detail || "فشل التوليد السحابي"); return; } catch {}
+        return;
+      } else if (evName === "error") {
+        let msg = "فشل التوليد السحابي";
+        try { const d = JSON.parse(evData); msg = d.message || d.detail || d.title || msg; }
+        catch { if (evData) msg = evData.slice(0, 200); }
+        if (/quota|exceeded|limit/i.test(msg))
+          msg = "خلصت الحصة المجانية لليوم 🌙 جرب بكرة، أو حط رمز HF مجاني بالإعدادات المتقدمة، أو استخدم الوضع المحلي";
+        throw msg;
       }
-      reject("انقطع الاتصال بالسحابة — جرب مرة ثانية");
-    });
-    es.onerror = () => { es.close(); reject("انقطع الاتصال بالسحابة — جرب مرة ثانية"); };
-  });
+    }
+  }
+  throw "انقطع الاتصال بالسحابة — جرب مرة ثانية";
 }
 
 function findVideoUrl(out) {
