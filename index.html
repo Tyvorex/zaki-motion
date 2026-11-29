@@ -383,7 +383,7 @@ async function generateCloud(prompt) {
         showVideo(url, prompt);
         return;
       } else if (evName === "error") {
-        let msg = "فشل التوليد السحابي";
+        let msg = "فشل التوليد السحابي — غالباً خلصت الحصة المجانية المجهولة لهذا الاتصال. جرب بكرة، أو حط رمز HF مجاني بالإعدادات المتقدمة، أو استخدم الوضع المحلي";
         try { const d = JSON.parse(evData); msg = (d && (d.message || d.detail || d.title)) || msg; }
         catch { if (evData && evData !== "null") msg = evData.slice(0, 200); }
         if (/quota|exceeded|limit/i.test(msg))
